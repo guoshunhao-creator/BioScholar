@@ -21,8 +21,8 @@
 然后执行：
 
 ```bash
-git clone https://github.com/<用户名>/<仓库名>.git
-cd <仓库名>
+git clone https://github.com/guoshunhao-creator/BioScholar.git
+cd BioScholar
 ./install.sh
 ./start.sh
 ```

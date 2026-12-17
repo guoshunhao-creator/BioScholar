@@ -12,8 +12,8 @@
 
 二、安装
 ------------------------------------------------------------
-git clone <仓库地址>
-cd <项目目录>
+git clone https://github.com/guoshunhao-creator/BioScholar.git
+cd BioScholar
 ./install.sh
 
 脚本会创建独立的 Python 环境、安装依赖、构建网页并生成配置文件。API Key 的获取方法见 README.md。
