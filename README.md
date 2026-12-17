@@ -31,6 +31,14 @@ cd <仓库名>
 
 `install.sh` 会在项目目录内创建独立的 Python 环境、安装依赖、构建网页并生成配置文件，过程中可粘贴 API Key，也可以跳过。重复运行不会覆盖已有配置。
 
+在国内下载很慢时，可改用镜像安装：
+
+```bash
+PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple \
+npm_config_registry=https://registry.npmmirror.com \
+./install.sh
+```
+
 ## 配置大模型（可选）
 
 普通检索**不需要**大模型。只有“AI 检索”“生成综述”和“文献问答”会用到。

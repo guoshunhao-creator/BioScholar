@@ -21,7 +21,7 @@ dependencies = [
     "fastapi>=0.110",
     "uvicorn>=0.29",
     "sqlalchemy>=2.0",
-    "python-jose[cryptography]>=3.3",
+    "python-jose>=3.3",   # 只用 HS256，不需要 cryptography（其新版在 Intel Mac 上须从源码编译）
 ]
 
 [project.scripts]

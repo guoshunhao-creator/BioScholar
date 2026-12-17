@@ -5,6 +5,8 @@
 #
 # 在项目目录内创建独立的 Python 环境（.venv），不影响系统中的其他程序；可重复运行，不会覆盖已有配置。
 # 可用环境变量：PYTHON（用指定的 Python 创建环境）
+# 下载很慢时可使用国内镜像：
+#   PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple npm_config_registry=https://registry.npmmirror.com ./install.sh
 
 ROOT="$(cd "$(dirname "$0")" && pwd -P)"
 cd "$ROOT" || exit 1
@@ -30,12 +32,14 @@ process.exit((a === 20 && b >= 19) || (a === 22 && b >= 12) || a > 22 ? 0 : 1)' 
 echo "Python: $("$PYTHON" -V 2>&1 | cut -d' ' -f2)    Node.js: $(node -v)"
 
 # ---------- 2. Python 依赖 ----------
-echo "[1/4] 安装 Python 依赖..."
-if [ ! -x .venv/bin/python ]; then
+echo "[1/4] 安装 Python 依赖（首次需下载几十个包，视网速可能要几分钟）..."
+# 上次创建到一半被中断时，环境里没有 pip，需重建
+if ! .venv/bin/python -m pip --version >/dev/null 2>&1; then
+    rm -rf .venv
     "$PYTHON" -m venv .venv \
         || { rm -rf .venv; fail "创建 Python 环境失败。Ubuntu / Debian 请先执行: sudo apt install python3-venv"; }
 fi
-.venv/bin/python -m pip install --quiet --disable-pip-version-check -e . \
+.venv/bin/python -m pip install --disable-pip-version-check --prefer-binary -e . \
     || fail "Python 依赖安装失败，请检查网络后重新运行 ./install.sh"
 
 # ---------- 3. 前端 ----------
