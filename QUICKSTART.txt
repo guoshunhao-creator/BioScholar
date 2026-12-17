@@ -1,0 +1,120 @@
+============================================================
+  BioScholar 快速入门指南
+  链接生物医药碎片化知识的智能中枢
+============================================================
+
+一、环境要求
+------------------------------------------------------------
+- Python >= 3.10
+- Node.js 20.19+ 或 22.12+（用于前端构建）
+- 大模型 API Key（可选，普通检索不需要）
+
+
+二、安装
+------------------------------------------------------------
+git clone <仓库地址>
+cd <项目目录>
+./install.sh
+
+脚本会创建独立的 Python 环境、安装依赖、构建网页并生成配置文件。API Key 的获取方法见 README.md。
+
+想用自己的 conda 环境时，改为手动安装：
+   conda create -n bioscholar python=3.10 -y
+   conda activate bioscholar
+   pip install -e .
+   cd web && npm ci && npm run build && cd ..
+   cp config/default.example.yaml config/default.yaml
+   cp .env.example .env
+
+
+三、配置
+------------------------------------------------------------
+编辑 config/default.yaml 修改默认配置：
+
+  llm:
+    provider: openai          # 可选: openai / anthropic / local
+    model: gpt-4o             # 模型名称
+    temperature: 0.3
+    base_url: ""              # 接口地址，官方接口留空；其他服务如 http://localhost:11434/v1
+    api_key: ""               # API Key，留空则读取 .env
+    （其余参数见该文件中的注释；填好后运行 bioscholars check-llm 测试连通）
+
+  search:
+    max_results: 200          # 每个数据源每次获取的篇数
+    sources:                  # 启用的数据源
+      - pubmed
+      - biorxiv
+
+  auth:
+    enabled: false            # 多人共用时设为 true 启用登录认证
+
+  storage:
+    data_dir: data            # 数据存储路径（相对路径或绝对路径）
+
+
+四、启动 Web 服务
+------------------------------------------------------------
+./start.sh          # 前台启动，实时显示服务器输出，Ctrl+C 停止（前端有改动时自动构建）
+./start.sh bg       # 后台启动，关闭终端不影响
+./stop.sh           # 停止，并清理遗留在后台的本项目进程
+./start.sh dev      # 开发模式，前端改动即时生效
+
+依次查找 install.sh 创建的 .venv、名为 bioscholar 的 conda 环境；用其他 Python 时执行 PYTHON=/路径/python ./start.sh，
+或把 PYTHON=/路径/python 写入 start.local.sh（不会提交到 git）。
+
+浏览器访问 http://localhost:25274 即可使用。日志在 data/run/server.log。
+
+
+五、命令行使用
+------------------------------------------------------------
+# 检索文献（不调用大模型）
+bioscholars search "PD-L1 ADC drug resistance"
+
+# 用大模型优化检索词（支持中文），并生成综述
+bioscholars search "PD-L1 ADC 耐药机制" --ai --review
+
+# 常用参数
+bioscholars search "CRISPR delivery" \
+  --max-results 30 \
+  --date-from 2023-01-01 \
+  --output report.md
+
+
+六、Web 界面基本操作
+------------------------------------------------------------
+1. 新建会话    - 点击左侧栏「新建会话」按钮
+2. 检索文献    - 输入英文关键词，点击「检索」；中文或自然语言用「AI 检索」
+   列表上方显示各数据源的命中总数，点「加载更多」继续获取
+   搜索框下方「检索范围」可选仅标题 / 标题和摘要 / 加主题词 / 所有元数据
+   搜索框下方「添加筛选条件」可按时间/期刊/作者/机构/文献类型等限定检索范围，可加多条
+3. 筛选文献    - 使用筛选栏按标题/作者/单位/期刊等条件过滤
+   「机构作者」标签页可列出来自指定学校/机构的作者，点作者名展开其论文
+4. 选择文献    - 勾选需要纳入分析的文献（或使用全选）
+5. 生成综述    - 点击「生成综述」，AI 将基于所选文献撰写分析报告
+6. 文献问答    - 在问答面板向 AI 提问，基于当前会话文献回答
+7. 下载报告    - 综述生成后可下载为 PDF
+
+
+七、管理员功能（auth.enabled: true 时）
+------------------------------------------------------------
+- 用户管理：创建部门、管理用户角色
+- 会话共享：支持私有 / 团队 / 全公司三级可见性
+- 系统设置：修改数据存储路径（支持自动迁移）
+- 模型配置：在线修改 LLM 提供商、模型、温度等参数
+
+
+八、常见问题
+------------------------------------------------------------
+Q: 启动报错 SSL_CERT_FILE 相关错误？
+A: 程序已内置自动修复，确保安装了 certifi 包：pip install certifi
+
+Q: 使用本地模型（如 Ollama）怎么配置？
+A: config/default.yaml 中设置：
+   llm:
+     provider: local
+     model: 你的模型名
+     base_url: http://localhost:11434/v1
+
+Q: 数据存储在哪里？
+A: 默认在项目目录下的 data/ 文件夹，可在管理员设置中修改。
+   数据包含 sessions/（会话）、cache/（缓存）、downloads/（PDF）。

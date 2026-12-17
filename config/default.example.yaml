@@ -1,0 +1,80 @@
+# 配置示例：复制为 config/default.yaml 后填写 API Key（default.yaml 不会提交到 git）
+
+# BioScholar 配置文件。修改后需重启服务才生效。
+
+# ============ 大模型（LLM）============
+# 普通检索不使用大模型。只有点击“AI 检索”“生成综述”或提问时才会调用。
+# 填好后可运行 bioscholars check-llm 测试能否连通。
+llm:
+  # 接口类型：
+  #   openai    - OpenAI，以及兼容 OpenAI 接口的服务（DeepSeek、通义千问、Kimi、Gemini 等）
+  #   anthropic - Claude
+  #   local     - 本机或局域网的模型服务（Ollama、vLLM、LMDeploy 等）
+  provider: openai
+
+  # 模型名称，须与服务商文档中的写法完全一致
+  # 当前为 Groq 免费额度；备选：qwen/qwen3.8-27b（extra_body 里的 low 要改为 none）
+  model: openai/gpt-oss-120b
+
+  # 接口地址。OpenAI / Claude 官方接口留空；其他服务必填，通常以 /v1 结尾，例如：
+  #   Groq       https://api.groq.com/openai/v1
+  #   DeepSeek   https://api.deepseek.com/v1
+  #   通义千问   https://dashscope.aliyuncs.com/compatible-mode/v1
+  #   Ollama     http://localhost:11434/v1
+  base_url: https://api.groq.com/openai/v1
+
+  # API Key。留空则读取 .env 中的 OPENAI_API_KEY 或 ANTHROPIC_API_KEY；局域网模型一般不需要
+  # 注意：填在这里时，不要把本文件发给他人或提交到代码仓库
+  api_key:
+
+  # 随机性，0 最稳定。部分推理模型不接受该参数，报错时把值删掉留空
+  temperature: 0.3
+
+  # 单次回答的最大 token 数，留空用模型默认值。综述被截断时可调大
+  max_tokens:
+
+  # 单次调用超时（秒）
+  timeout: 300
+
+  # 检索词优化的等待上限（秒），超时则直接用原始关键词检索。模型较慢时可调大
+  query_timeout: 30
+
+  # 一次输入给模型的文献内容上限（token，估算）。超出时：综述自动分批，问答缩短摘要
+  # Groq 免费额度每分钟只有 8000 token（输入 + 输出），所以设为 4500；换成付费模型可调到 15000 以上
+  max_input_tokens: 4500
+
+  # 遇到限流或临时故障时的重试次数（会自动等待）
+  max_retries: 6
+
+  # 附加请求参数，没有就删掉下面一行。gpt-oss 为推理模型，low 可节省额度
+  extra_body:
+    reasoning_effort: low
+
+# ============ 检索 ============
+search:
+  max_results: 200       # 每个数据源每次获取的篇数（更多的可在页面上点“加载更多”）
+  # 关键词在哪些信息里查找（页面上可随时切换）：
+  #   title 仅标题、title_abstract 标题和摘要、mesh 标题摘要和主题词、all 所有元数据
+  scope: title_abstract
+  # 命中较多时优先获取哪些（页面上可随时切换）：
+  #   balanced 综合（贴题程度 + 发表时间 + 期刊影响力）、date 最新发表、impact 期刊影响力、relevance 相关性
+  sort: balanced
+  date_from: ''          # 起始日期 YYYY-MM-DD
+  date_to: ''            # 截止日期 YYYY-MM-DD
+  sources:
+  - pubmed
+  - biorxiv
+
+# ============ 存储 ============
+storage:
+  data_dir: data    # 相对于项目根目录，也可填绝对路径
+
+# ============ 输出 ============
+output:
+  format: markdown
+  language: zh
+
+# ============ 登录认证 ============
+# false：不用登录，start.sh 只允许本机访问；多人使用时改为 true
+auth:
+  enabled: false
